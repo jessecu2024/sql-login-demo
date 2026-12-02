@@ -16,6 +16,10 @@ https://jessecu2024.github.io/sql-login-demo/
 
 ## Rules
 
+- After any change under `src/`, raise `version` in `package.json` and the three `?v=` numbers in
+  `src/index.html` to the same value. Browsers keep the old files for ten minutes; the number makes a new page
+  load its own script and style. A test checks that the numbers match.
+
 - Wording follows the slides: "user input" (noun) and "input" (verb), "SQL instructions", "SQL grammar",
   "the database reads". No "type", "enter", "syntax" or "vulnerability".
 - Colours follow the slides: SQL `#1565c0`, user input `#c55a11`, ignored part `#9299a1`,
