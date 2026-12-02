@@ -14,6 +14,7 @@ const {
   queryText,
   commentStart,
   colour,
+  decide,
 } = require("../src/js/query.js");
 
 /** Run a query on a fresh example database; return the usernames that come back. */
@@ -25,6 +26,22 @@ function usernames(parts) {
       .prepare(queryText(parts))
       .all()
       .map((row) => row.username);
+  } finally {
+    database.close();
+  }
+}
+
+/** Run a query on a fresh example database; return what the website then does. */
+function website(page, parts) {
+  const database = new DatabaseSync(":memory:");
+  try {
+    database.exec(schemaSql());
+    const rows = database.prepare(queryText(parts)).all();
+    return decide(
+      page,
+      rows.map((row) => Object.values(row)),
+      null,
+    ).text;
   } finally {
     database.close();
   }
@@ -118,4 +135,25 @@ test("the page loads its own style and scripts with the version of this release"
     local,
     ["css/style.css", "js/query.js", "js/app.js"].map((file) => file + "?v=" + version),
   );
+});
+
+test("the website lets the user in as the first row returned", () => {
+  assert.equal(website("login", loginParts("alice", "secret123")), "Login allowed, as alice");
+  assert.equal(website("login", loginParts("alice", "secret321")), "Login denied");
+  assert.equal(website("login", loginParts("alice' --", "anything")), "Login allowed, as alice");
+  assert.equal(website("login", loginParts("alice", "secret321' OR '1'='1")), "Login allowed, as admin");
+});
+
+test("the page that finds a user shows the users returned", () => {
+  assert.equal(website("find", findParts("2")), "Shows 1 user");
+  assert.equal(website("find", findParts("9")), "No user found");
+  assert.equal(website("find", findParts("2 OR 1=1")), "Shows 3 users");
+});
+
+test("a database error is shown by the website", () => {
+  assert.deepEqual(decide("login", [], 'near "Brien": syntax error'), {
+    outcome: "error",
+    text: "Shows the database error",
+    username: null,
+  });
 });

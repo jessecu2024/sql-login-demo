@@ -2,22 +2,23 @@
 
 Link for students: https://jessecu2024.github.io/sql-login-demo/
 
-Direct links to the three views:
-
-- the database: https://jessecu2024.github.io/sql-login-demo/#database
-- the login: https://jessecu2024.github.io/sql-login-demo/#login
-- find a user: https://jessecu2024.github.io/sql-login-demo/#find
+The link https://jessecu2024.github.io/sql-login-demo/#find opens the website on its "Find a user" page.
 
 ## For students
 
-1. Open the link. Look at **1 The database**: what is in the users table?
-2. Open **2 Log in**. Input a username and a password, then click **Log in**.
-3. Read the SQL query, the rows returned, and the decision.
-4. Open **3 Find a user**. Input an id, then click **Find**. This query has no quotes.
+1. Open the link. On the right, look at the users table: what is in the database?
+2. On the left, use the website: input a username and a password, then click **Log in**.
+3. Read the right part: the SQL query the website sent, the rows the database returned, and what the website
+   did then.
+4. On the website, open **Find a user**. Input an id, then click **Find**. This query has no quotes.
+
+On a phone the database part is under the website.
 
 ## For the lecturer
 
-- The small **Fill in** line under the form puts in the inputs of the slides with one click.
+- The small **Fill in** line under the website puts in the inputs of the slides with one click. A phone
+  keyboard often replaces `'` with a curly quote, which the database does not read as a quote.
 - The page needs the internet once, to load. After that it runs inside the browser.
 - Each student has their own database. A reload restores it.
 - The line **The database reads it as** appears only when part of the query is ignored (two dashes).
+- The website lets the user in as the first row returned: Example 2 opens the account of admin.
