@@ -2,7 +2,10 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
+const { version } = require("../package.json");
 const {
   USERS,
   schemaSql,
@@ -106,4 +109,13 @@ test("Example 3 on the page: the whole user input is shown as user input", () =>
   const { shown, read } = colour(findParts("2 OR 1=1"));
   assert.equal(read, null);
   assert.equal(text(shown.filter((piece) => piece.kind === "input")), "2 OR 1=1");
+});
+
+test("the page loads its own style and scripts with the version of this release", () => {
+  const page = fs.readFileSync(path.join(__dirname, "../src/index.html"), "utf8");
+  const local = [...page.matchAll(/(?:href|src)="((?:css|js)\/[^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(
+    local,
+    ["css/style.css", "js/query.js", "js/app.js"].map((file) => file + "?v=" + version),
+  );
 });
