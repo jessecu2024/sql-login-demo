@@ -1,6 +1,6 @@
 {
   "name": "sql-login-demo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A small teaching page: user input, the SQL query the website builds, and what the database returns.",
   "private": true,
   "license": "MIT",
