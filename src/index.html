@@ -6,149 +6,151 @@
     <title>SQL Login Demo</title>
     <meta
       name="description"
-      content="Input a username and a password, or a user id, and see the SQL query the website builds and the rows the example database returns."
+      content="Our example website and its database: use the website, and see the SQL query it sends and the rows the database returns."
     />
-    <link rel="stylesheet" href="css/style.css?v=1.1.0" />
+    <link rel="stylesheet" href="css/style.css?v=1.2.0" />
   </head>
   <body>
     <div class="band">
       <div class="band-inner">
-        <h1 id="page-title">The database</h1>
-        <nav aria-label="Views">
-          <a href="#database" id="tab-database">1&nbsp;&nbsp;The database</a>
-          <a href="#login" id="tab-login">2&nbsp;&nbsp;Log in</a>
-          <a href="#find" id="tab-find">3&nbsp;&nbsp;Find a user</a>
-        </nav>
+        <h1>Our example website and its database</h1>
       </div>
     </div>
 
     <main>
-      <section id="view-database" class="block" aria-labelledby="page-title">
-        <p class="tag">The users table</p>
-        <div id="all-users"></div>
-        <p class="caption"><span>One row: one user.</span><span>One column: one kind of detail.</span></p>
-        <p class="footnote">* Fictional passwords. Real websites store password hashes, not passwords.</p>
+      <section class="panel" aria-labelledby="site-tag">
+        <p class="way" id="site-tag">Website <span>what the user sees</span></p>
+
+        <div class="site">
+          <div class="site-bar">
+            <strong>Our example website</strong>
+            <nav aria-label="Website pages">
+              <button type="button" id="go-login" aria-current="page">Log in</button>
+              <button type="button" id="go-find">Find a user</button>
+            </nav>
+          </div>
+
+          <div class="site-body">
+            <div id="site-login">
+              <h2>Log in</h2>
+              <div id="login-message" aria-live="polite"></div>
+              <form id="login-form" autocomplete="off">
+                <label for="username">Username</label>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                />
+                <label for="password">Password</label>
+                <input
+                  id="password"
+                  name="password"
+                  type="text"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                />
+                <button type="submit">Log in</button>
+              </form>
+            </div>
+
+            <div id="site-find" hidden>
+              <h2>Find a user</h2>
+              <form id="find-form" autocomplete="off">
+                <label for="user-id">User id</label>
+                <input
+                  id="user-id"
+                  name="id"
+                  type="text"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                />
+                <button type="submit">Find</button>
+              </form>
+              <div id="find-result" aria-live="polite"></div>
+            </div>
+
+            <div id="site-welcome" class="welcome" hidden>
+              <h2>Welcome, <span id="welcome-name"></span></h2>
+              <p>Login allowed.</p>
+              <p>You are logged in as <b id="welcome-name-again"></b>.</p>
+              <button type="button" class="link" id="log-out">Log out</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="fill">
+          Fill in:
+          <button type="button" data-page="login" data-values='["alice", "secret123"]'>
+            correct password
+          </button>
+          <button type="button" data-page="login" data-values='["alice", "secret321"]'>wrong password</button>
+          <button type="button" data-page="login" data-values='["alice&#39; --", "anything"]'>
+            Example 1
+          </button>
+          <button
+            type="button"
+            data-page="login"
+            data-values='["alice", "secret321&#39; OR &#39;1&#39;=&#39;1"]'
+          >
+            Example 2
+          </button>
+          <button type="button" data-page="find" data-values='["2 OR 1=1"]'>Example 3</button>
+          <button type="button" data-page="login" data-values='["O&#39;Brien", "anything"]'>O'Brien</button>
+        </p>
       </section>
 
-      <section id="view-login" class="stack" hidden>
-        <div class="block">
-          <form autocomplete="off">
-            <div>
-              <label for="username">Username</label>
-              <input
-                id="username"
-                name="username"
-                type="text"
-                spellcheck="false"
-                autocapitalize="off"
-                autocomplete="off"
-                value="alice"
-              />
+      <section class="panel" aria-labelledby="database-tag">
+        <p class="way" id="database-tag">
+          Database <span>what the website asks, what is returned</span><span class="count" id="count"></span>
+        </p>
+
+        <div id="database-waiting">
+          <p class="wait">Waiting for the website to ask.</p>
+          <p class="tag">The users table</p>
+          <div id="all-users"></div>
+          <p class="footnote">* Fictional passwords. Real websites store password hashes, not passwords.</p>
+        </div>
+
+        <div id="exchange" class="stack" aria-live="polite" hidden>
+          <div>
+            <p class="step">Website &rarr; Database</p>
+            <p class="tag">SQL query</p>
+            <p class="query" id="query"></p>
+          </div>
+          <div id="read-block" hidden>
+            <p class="tag">The database reads it as</p>
+            <p class="query" id="read"></p>
+          </div>
+          <div>
+            <p class="step">Database &rarr; Website</p>
+            <div class="pair">
+              <div>
+                <p class="tag">The users table</p>
+                <div id="stored"></div>
+              </div>
+              <p class="arrow" aria-hidden="true">&rarr;</p>
+              <div>
+                <p class="tag">Returned to the website</p>
+                <div id="returned"></div>
+              </div>
             </div>
-            <div>
-              <label for="password">Password</label>
-              <input
-                id="password"
-                name="password"
-                type="text"
-                spellcheck="false"
-                autocapitalize="off"
-                autocomplete="off"
-                value="secret123"
-              />
-            </div>
-            <button type="submit" id="log-in">Log in</button>
-          </form>
-          <p class="fill">
-            Fill in:
-            <button type="button" data-values='["alice", "secret123"]'>correct password</button>
-            <button type="button" data-values='["alice", "secret321"]'>wrong password</button>
-            <button type="button" data-values='["alice&#39; --", "anything"]'>Example 1</button>
-            <button type="button" data-values='["alice", "secret321&#39; OR &#39;1&#39;=&#39;1"]'>
-              Example 2
-            </button>
-            <button type="button" data-values='["O&#39;Brien", "anything"]'>O'Brien</button>
-          </p>
-        </div>
-
-        <div class="block">
-          <p class="tag">SQL query</p>
-          <p class="query js-query" aria-live="polite"></p>
-        </div>
-
-        <div class="block js-reads-block" hidden>
-          <p class="tag">The database reads it as</p>
-          <p class="query js-reads"></p>
-        </div>
-
-        <div class="result">
-          <div class="block">
-            <p class="tag">The users table</p>
-            <div class="js-stored"></div>
           </div>
-          <div class="arrow" aria-hidden="true">&rarr;</div>
-          <div class="block" aria-live="polite">
-            <p class="tag">Returned to the website</p>
-            <div class="js-returned"></div>
+          <div>
+            <p class="tag">Then the website</p>
+            <p class="decision" id="decision"></p>
           </div>
         </div>
-
-        <p class="decision js-decision wait" aria-live="polite">Starting the database&hellip;</p>
-      </section>
-
-      <section id="view-find" class="stack" hidden>
-        <div class="block">
-          <form autocomplete="off" class="one">
-            <div>
-              <label for="user-id">User id (a number)</label>
-              <input
-                id="user-id"
-                name="id"
-                type="text"
-                spellcheck="false"
-                autocapitalize="off"
-                autocomplete="off"
-                value="2"
-              />
-            </div>
-            <button type="submit" id="find-user">Find</button>
-          </form>
-          <p class="fill">
-            Fill in:
-            <button type="button" data-values='["2"]'>2</button>
-            <button type="button" data-values='["2 OR 1=1"]'>Example 3</button>
-          </p>
-        </div>
-
-        <div class="block">
-          <p class="tag">SQL query</p>
-          <p class="query js-query" aria-live="polite"></p>
-        </div>
-
-        <div class="block js-reads-block" hidden>
-          <p class="tag">The database reads it as</p>
-          <p class="query js-reads"></p>
-        </div>
-
-        <div class="result">
-          <div class="block">
-            <p class="tag">The users table</p>
-            <div class="js-stored"></div>
-          </div>
-          <div class="arrow" aria-hidden="true">&rarr;</div>
-          <div class="block" aria-live="polite">
-            <p class="tag">Returned to the website</p>
-            <div class="js-returned"></div>
-          </div>
-        </div>
-
-        <p class="decision js-decision wait" aria-live="polite">Starting the database&hellip;</p>
       </section>
     </main>
 
     <!-- SQLite compiled to JavaScript: the queries run on a real database inside the browser. -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-asm.js"></script>
-    <script src="js/query.js?v=1.1.0"></script>
-    <script src="js/app.js?v=1.1.0"></script>
+    <script src="js/query.js?v=1.2.0"></script>
+    <script src="js/app.js?v=1.2.0"></script>
   </body>
 </html>
