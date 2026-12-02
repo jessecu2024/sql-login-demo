@@ -1,6 +1,6 @@
 /**
  * The page has two parts.
- *   Website:  what the user sees. Log in, or find a user; no SQL and no table of the database.
+ *   Website:  what the user sees. Two login pages; no SQL and no table of the database.
  *   Database: the SQL query the website sends, and the rows the database returns.
  * Each click on a button of the website builds the query, runs it on a fresh copy of the example
  * database in the browser, and shows the answer in both parts.
@@ -8,19 +8,22 @@
 (function () {
   "use strict";
 
-  const { USERS, COLUMNS, schemaSql, loginParts, findParts, queryText, colour, decide } = window.LoginQuery;
+  const { USERS, COLUMNS, schemaSql, loginParts, idLoginParts, queryText, colour, decide } =
+    window.LoginQuery;
   const SPAN_CLASS = { sql: "sql", input: "inp", ignored: "ign" };
 
-  // For each page of the website: its form, the query it builds, and the columns the database part shows.
+  // The two login pages of the website: the query each one builds, and its words when no row comes back.
   const PAGES = {
-    login: { form: "login-form", parts: loginParts, columns: ["username", "password"] },
-    find: { form: "find-form", parts: findParts, columns: ["id", "username"] },
+    login: { parts: loginParts, denied: "Wrong username or password." },
+    id: { parts: idLoginParts, denied: "Wrong user id or password." },
   };
+  const SHOWN = ["id", "username", "password"]; // the columns the database part shows
 
   const byId = (id) => document.getElementById(id);
   let engine = null; // SQLite, once it has started
   let engineFailed = false;
   let queries = 0;
+  let lastPage = "login"; // the login page the user came from
 
   // ---------------------------------------------------------------- small helpers
   function element(tag, className, text) {
@@ -78,45 +81,29 @@
   }
 
   // ---------------------------------------------------------------- the website
-  /** Show one page of the website: "login", "find" or "welcome". */
+  /** Show one page of the website: "login", "id" or "welcome". */
   function showSitePage(name) {
-    for (const page of ["login", "find", "welcome"]) {
+    for (const page of ["login", "id", "welcome"]) {
       byId("site-" + page).hidden = page !== name;
     }
-    const tab = name === "find" ? "find" : "login";
-    for (const page of ["login", "find"]) {
-      if (page === tab) byId("go-" + page).setAttribute("aria-current", "page");
+    if (name !== "welcome") lastPage = name;
+    for (const page of Object.keys(PAGES)) {
+      if (page === lastPage) byId("go-" + page).setAttribute("aria-current", "page");
       else byId("go-" + page).removeAttribute("aria-current");
     }
   }
 
-  function showLoginAnswer(answer, error) {
+  function showAnswer(page, answer, error) {
+    const box = byId(page + "-message");
     if (answer.outcome === "found") {
       byId("welcome-name").textContent = answer.username;
       byId("welcome-name-again").textContent = answer.username;
-      byId("login-message").replaceChildren();
+      box.replaceChildren();
       showSitePage("welcome");
     } else if (answer.outcome === "none") {
-      byId("login-message").replaceChildren(message("Login denied", "Wrong username or password."));
+      box.replaceChildren(message("Login denied", PAGES[page].denied));
     } else {
-      byId("login-message").replaceChildren(message("Database error", error));
-    }
-  }
-
-  function showFindAnswer(answer, rows, error) {
-    const result = byId("find-result");
-    if (answer.outcome === "found") {
-      const found = pick(rows, PAGES.find.columns);
-      const count = element(
-        "p",
-        "found",
-        found.length === 1 ? "1 user found" : found.length + " users found",
-      );
-      result.replaceChildren(count, table(PAGES.find.columns, found, []));
-    } else if (answer.outcome === "none") {
-      result.replaceChildren(element("p", "found", "No user found."));
-    } else {
-      result.replaceChildren(message("Database error", error));
+      box.replaceChildren(message("Database error", error));
     }
   }
 
@@ -125,7 +112,7 @@
     const text = engineFailed
       ? "The database could not be started on this page."
       : "The database is still starting. Try again in a moment.";
-    byId(page === "login" ? "login-message" : "find-result").replaceChildren(message("No answer", text));
+    byId(page + "-message").replaceChildren(message("No answer", text));
   }
 
   // ---------------------------------------------------------------- the database part
@@ -133,8 +120,8 @@
     box.replaceChildren(...pieces.map((piece) => element("span", SPAN_CLASS[piece.kind], piece.text)));
   }
 
-  function showExchange(page, parts, rows, error, answer) {
-    const columns = PAGES[page].columns;
+  function showExchange(parts, rows, error, answer) {
+    const columns = SHOWN;
     const { shown, read } = colour(parts);
     const returned = pick(rows, columns);
     queries += 1;
@@ -167,37 +154,36 @@
       showNoDatabase(page);
       return;
     }
-    const inputs = [...byId(PAGES[page].form).querySelectorAll("input")];
+    const inputs = [...byId(page + "-form").querySelectorAll("input")];
     const parts = PAGES[page].parts(...inputs.map((input) => input.value));
     const { rows, error } = runOnDatabase(queryText(parts));
-    const answer = decide(page, rows, error);
-    if (page === "login") showLoginAnswer(answer, error);
-    else showFindAnswer(answer, rows, error);
-    showExchange(page, parts, rows, error, answer);
+    const answer = decide(rows, error);
+    showAnswer(page, answer, error);
+    showExchange(parts, rows, error, answer);
   }
 
   function start() {
     const headings = COLUMNS.map((name) => (name === "password" ? "password*" : name));
     byId("all-users").replaceChildren(table(headings, USERS, []));
     for (const page of Object.keys(PAGES)) {
-      byId(PAGES[page].form).addEventListener("submit", (event) => {
+      byId(page + "-form").addEventListener("submit", (event) => {
         event.preventDefault();
         send(page);
       });
       byId("go-" + page).addEventListener("click", () => showSitePage(page));
     }
-    byId("log-out").addEventListener("click", () => showSitePage("login"));
+    byId("log-out").addEventListener("click", () => showSitePage(lastPage));
     for (const button of document.querySelectorAll(".fill button")) {
       button.addEventListener("click", () => {
         const page = button.dataset.page;
         const values = JSON.parse(button.dataset.values);
         showSitePage(page);
-        byId(PAGES[page].form)
+        byId(page + "-form")
           .querySelectorAll("input")
           .forEach((input, i) => (input.value = values[i]));
       });
     }
-    showSitePage(location.hash === "#find" ? "find" : "login");
+    showSitePage(location.hash === "#id" ? "id" : "login");
     if (typeof window.initSqlJs !== "function") {
       engineFailed = true;
       return;
