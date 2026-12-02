@@ -54,12 +54,14 @@
     ];
   }
 
-  /** The query that finds a user by id: the id is a number, so there are no quotes. */
-  function findParts(id) {
+  /** The login query with a user id: the id is a number, so the website puts no quotes around it. */
+  function idLoginParts(id, password) {
     return [
       { text: "SELECT * FROM users WHERE id = ", kind: "sql" },
       { text: id, kind: "input" },
-      { text: ";", kind: "sql" },
+      { text: " AND password = '", kind: "sql" },
+      { text: password, kind: "input" },
+      { text: "';", kind: "sql" },
     ];
   }
 
@@ -114,28 +116,21 @@
   }
 
   /**
-   * What the website does with the answer of the database.
+   * What a login page does with the answer of the database.
    * rows are whole rows of the users table; error is the database error, or null.
    * Returns {outcome: "error" | "none" | "found", text, username}.
    */
-  function decide(page, rows, error) {
+  function decide(rows, error) {
     if (error) {
       return { outcome: "error", text: "Shows the database error", username: null };
     }
     if (rows.length === 0) {
-      return { outcome: "none", text: page === "login" ? "Login denied" : "No user found", username: null };
+      return { outcome: "none", text: "Login denied", username: null };
     }
-    if (page === "login") {
-      // the website takes the first row returned
-      const username = String(rows[0][COLUMNS.indexOf("username")]);
-      return { outcome: "found", text: "Login allowed, as " + username, username };
-    }
-    return {
-      outcome: "found",
-      text: "Shows " + (rows.length === 1 ? "1 user" : rows.length + " users"),
-      username: null,
-    };
+    // the website takes the first row returned
+    const username = String(rows[0][COLUMNS.indexOf("username")]);
+    return { outcome: "found", text: "Login allowed, as " + username, username };
   }
 
-  return { USERS, COLUMNS, schemaSql, loginParts, findParts, queryText, commentStart, colour, decide };
+  return { USERS, COLUMNS, schemaSql, loginParts, idLoginParts, queryText, commentStart, colour, decide };
 });

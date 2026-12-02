@@ -8,7 +8,7 @@
       name="description"
       content="Our example website and its database: use the website, and see the SQL query it sends and the rows the database returns."
     />
-    <link rel="stylesheet" href="css/style.css?v=1.3.0" />
+    <link rel="stylesheet" href="css/style.css?v=1.4.0" />
   </head>
   <body>
     <div class="band">
@@ -26,7 +26,7 @@
             <strong>Our example website</strong>
             <nav aria-label="Website pages">
               <button type="button" id="go-login" aria-current="page">Log in</button>
-              <button type="button" id="go-find">Find a user</button>
+              <button type="button" id="go-id">Log in with user id</button>
             </nav>
           </div>
 
@@ -57,9 +57,10 @@
               </form>
             </div>
 
-            <div id="site-find" hidden>
-              <h2>Find a user</h2>
-              <form id="find-form" autocomplete="off">
+            <div id="site-id" hidden>
+              <h2>Log in with user id</h2>
+              <div id="id-message" aria-live="polite"></div>
+              <form id="id-form" autocomplete="off">
                 <label for="user-id">User id</label>
                 <input
                   id="user-id"
@@ -69,9 +70,17 @@
                   autocapitalize="off"
                   autocomplete="off"
                 />
-                <button type="submit">Find</button>
+                <label for="id-password">Password</label>
+                <input
+                  id="id-password"
+                  name="password"
+                  type="text"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                />
+                <button type="submit">Log in</button>
               </form>
-              <div id="find-result" aria-live="polite"></div>
             </div>
 
             <div id="site-welcome" class="welcome" hidden>
@@ -92,7 +101,7 @@
           <button type="button" data-page="login" data-values='["alice&#39; --", "anything"]'>
             Example 1
           </button>
-          <button type="button" data-page="find" data-values='["2 OR 1=1"]'>Example 2</button>
+          <button type="button" data-page="id" data-values='["2 --", "anything"]'>Example 2</button>
           <button
             type="button"
             data-page="login"
@@ -150,7 +159,7 @@
 
     <!-- SQLite compiled to JavaScript: the queries run on a real database inside the browser. -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-asm.js"></script>
-    <script src="js/query.js?v=1.3.0"></script>
-    <script src="js/app.js?v=1.3.0"></script>
+    <script src="js/query.js?v=1.4.0"></script>
+    <script src="js/app.js?v=1.4.0"></script>
   </body>
 </html>
