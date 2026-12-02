@@ -3,37 +3,53 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { DatabaseSync } = require("node:sqlite");
-const { USERS, schemaSql, buildParts, queryText, commentStart, colour } = require("../src/js/query.js");
+const {
+  USERS,
+  schemaSql,
+  loginParts,
+  findParts,
+  queryText,
+  commentStart,
+  colour,
+} = require("../src/js/query.js");
 
-/** Run the login query for this input on a fresh example database; return the usernames that come back. */
-function logIn(username, password) {
+/** Run a query on a fresh example database; return the usernames that come back. */
+function usernames(parts) {
   const database = new DatabaseSync(":memory:");
   try {
     database.exec(schemaSql());
-    const rows = database.prepare(queryText(buildParts(username, password))).all();
-    return rows.map((row) => row.username);
+    return database
+      .prepare(queryText(parts))
+      .all()
+      .map((row) => row.username);
   } finally {
     database.close();
   }
 }
 
+const logIn = (username, password) => usernames(loginParts(username, password));
+const find = (id) => usernames(findParts(id));
 const text = (pieces) => pieces.map((piece) => piece.text).join("");
 
-test("the query is the SQL instructions with the user input copied in", () => {
+test("the login query is the SQL instructions with the user input copied in", () => {
   assert.equal(
-    queryText(buildParts("alice", "secret123")),
+    queryText(loginParts("alice", "secret123")),
     "SELECT * FROM users WHERE username = 'alice' AND password = 'secret123';",
   );
 });
 
-test("the example database holds the three users", () => {
+test("the query that finds a user has no quotes", () => {
+  assert.equal(queryText(findParts("2")), "SELECT * FROM users WHERE id = 2;");
+});
+
+test("the example database holds the three users, each with a number id", () => {
   const database = new DatabaseSync(":memory:");
   database.exec(schemaSql());
-  const rows = database.prepare("SELECT username FROM users").all();
+  const rows = database.prepare("SELECT id, username, typeof(id) AS kind FROM users").all();
   database.close();
   assert.deepEqual(
-    rows.map((row) => row.username),
-    USERS.map((row) => row[0]),
+    rows.map((row) => [row.id, row.username, row.kind]),
+    USERS.map((row) => [row[0], row[1], "integer"]),
   );
 });
 
@@ -57,6 +73,15 @@ test("a single quote in the input causes a database error", () => {
   assert.throws(() => logIn("O'Brien", "anything"), /syntax error/);
 });
 
+test("a number: the user with this id is returned", () => {
+  assert.deepEqual(find("2"), ["alice"]);
+  assert.deepEqual(find("9"), []);
+});
+
+test("Example 3: OR 1=1 returns every row, with no quote in the input", () => {
+  assert.deepEqual(find("2 OR 1=1"), ["admin", "alice", "bob"]);
+});
+
 test("two dashes start a comment only outside a quoted text", () => {
   assert.equal(commentStart("SELECT 1 -- rest"), 9);
   assert.equal(commentStart("SELECT 'a -- b'"), -1);
@@ -64,7 +89,7 @@ test("two dashes start a comment only outside a quoted text", () => {
 });
 
 test("Example 1 on the page: the ignored part is marked and left out of what the database reads", () => {
-  const { shown, read } = colour(buildParts("alice' --", "anything"));
+  const { shown, read } = colour(loginParts("alice' --", "anything"));
   assert.equal(text(shown), "SELECT * FROM users WHERE username = 'alice' --' AND password = 'anything';");
   assert.equal(text(shown.filter((piece) => piece.kind === "ignored")), "--' AND password = 'anything';");
   assert.equal(text(read), "SELECT * FROM users WHERE username = 'alice'");
@@ -72,7 +97,13 @@ test("Example 1 on the page: the ignored part is marked and left out of what the
 });
 
 test("without a comment nothing is ignored", () => {
-  const { shown, read } = colour(buildParts("alice", "secret321' OR '1'='1"));
+  const { shown, read } = colour(loginParts("alice", "secret321' OR '1'='1"));
   assert.equal(read, null);
   assert.equal(text(shown.filter((piece) => piece.kind === "input")), "alicesecret321' OR '1'='1");
+});
+
+test("Example 3 on the page: the whole user input is shown as user input", () => {
+  const { shown, read } = colour(findParts("2 OR 1=1"));
+  assert.equal(read, null);
+  assert.equal(text(shown.filter((piece) => piece.kind === "input")), "2 OR 1=1");
 });

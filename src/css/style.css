@@ -1,4 +1,4 @@
-/* One slide-like column: a title band on top, two views (the database, the login) switched by tabs.
+/* One slide-like column: a title band on top, three views (the database, the login, find a user) switched by tabs.
    A single light look on purpose: the page is projected next to the slides and matches them. */
 :root {
   --bg: #ffffff;
@@ -171,6 +171,10 @@ form {
   grid-template-columns: 1fr 1fr auto;
   gap: 0.3rem 1rem;
   align-items: end;
+}
+
+form.one {
+  grid-template-columns: 1fr auto;
 }
 
 form label {
