@@ -1,5 +1,5 @@
 /**
- * How our example website builds its login query, and how the page colours it.
+ * How our example website builds its SQL queries, and how the page colours them.
  *
  * The same file runs in the browser (window.LoginQuery) and in Node (module.exports),
  * so the tests check exactly the code the page uses.
@@ -15,26 +15,25 @@
   "use strict";
 
   /** The rows of the example database. All of it is fictional. */
+  const COLUMNS = ["id", "username", "password", "email", "phone"];
   const USERS = [
-    ["admin", "S3cure!Admin", "admin@shop.test", "0491 570 156"],
-    ["alice", "secret123", "alice@shop.test", "0491 570 157"],
-    ["bob", "hunter2", "bob@shop.test", "0491 570 158"],
+    [1, "admin", "S3cure!Admin", "admin@shop.test", "0491 570 156"],
+    [2, "alice", "secret123", "alice@shop.test", "0491 570 157"],
+    [3, "bob", "hunter2", "bob@shop.test", "0491 570 158"],
   ];
-  const COLUMNS = ["username", "password", "email", "phone"];
 
-  // The SQL instructions written by the website. The user input goes between them.
-  const BEFORE_USERNAME = "SELECT * FROM users WHERE username = '";
-  const BEFORE_PASSWORD = "' AND password = '";
-  const AFTER_PASSWORD = "';";
+  /** One value written as SQL: a number as it is, a text in quotes with each quote inside written twice. */
+  function sqlValue(value) {
+    return typeof value === "number" ? String(value) : "'" + value.replace(/'/g, "''") + "'";
+  }
 
-  /** SQL that builds the example database. A quote inside a text is written twice. */
+  /** SQL that builds the example database. */
   function schemaSql() {
-    const rows = USERS.map(
-      (row) => "(" + row.map((cell) => "'" + cell.replace(/'/g, "''") + "'").join(", ") + ")",
-    );
+    const columns = COLUMNS.map((name) => name + (name === "id" ? " INTEGER" : " TEXT"));
+    const rows = USERS.map((row) => "(" + row.map(sqlValue).join(", ") + ")");
     return (
       "CREATE TABLE users (" +
-      COLUMNS.map((name) => name + " TEXT").join(", ") +
+      columns.join(", ") +
       ");\n" +
       "INSERT INTO users VALUES " +
       rows.join(", ") +
@@ -42,17 +41,25 @@
     );
   }
 
-  /**
-   * The login query as the website builds it: the user input is copied into the SQL text unchanged.
-   * @returns {{text: string, kind: "sql" | "input"}[]}
-   */
-  function buildParts(username, password) {
+  // A query is a list of parts. "sql" is written by the website; "input" is copied from the user unchanged.
+
+  /** The login query: the username and the password are texts, so the website puts them inside quotes. */
+  function loginParts(username, password) {
     return [
-      { text: BEFORE_USERNAME, kind: "sql" },
+      { text: "SELECT * FROM users WHERE username = '", kind: "sql" },
       { text: username, kind: "input" },
-      { text: BEFORE_PASSWORD, kind: "sql" },
+      { text: "' AND password = '", kind: "sql" },
       { text: password, kind: "input" },
-      { text: AFTER_PASSWORD, kind: "sql" },
+      { text: "';", kind: "sql" },
+    ];
+  }
+
+  /** The query that finds a user by id: the id is a number, so there are no quotes. */
+  function findParts(id) {
+    return [
+      { text: "SELECT * FROM users WHERE id = ", kind: "sql" },
+      { text: id, kind: "input" },
+      { text: ";", kind: "sql" },
     ];
   }
 
@@ -106,5 +113,5 @@
     return { shown, read: read.filter((part) => part.text) };
   }
 
-  return { USERS, COLUMNS, schemaSql, buildParts, queryText, commentStart, colour };
+  return { USERS, COLUMNS, schemaSql, loginParts, findParts, queryText, commentStart, colour };
 });

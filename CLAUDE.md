@@ -6,7 +6,7 @@ https://jessecu2024.github.io/sql-login-demo/
 ## Layout
 
 - `src/index.html`, `src/css/style.css`: the page. One light look that matches the teaching slides.
-- `src/js/query.js`: pure code that builds and colours the login query. Runs in the browser and in Node.
+- `src/js/query.js`: pure code that builds and colours the two queries (login, find a user by id). Runs in the browser and in Node.
 - `src/js/app.js`: the page behaviour. SQLite comes from sql.js (asm build) on cdnjs.
 - `tests/query.test.js`: runs the query code against `node:sqlite`.
 

@@ -6,7 +6,7 @@
     <title>SQL Login Demo</title>
     <meta
       name="description"
-      content="Input a username and a password, see the SQL query the website builds and the rows the example database returns."
+      content="Input a username and a password, or a user id, and see the SQL query the website builds and the rows the example database returns."
     />
     <link rel="stylesheet" href="css/style.css" />
   </head>
@@ -17,6 +17,7 @@
         <nav aria-label="Views">
           <a href="#database" id="tab-database">1&nbsp;&nbsp;The database</a>
           <a href="#login" id="tab-login">2&nbsp;&nbsp;Log in</a>
+          <a href="#find" id="tab-find">3&nbsp;&nbsp;Find a user</a>
         </nav>
       </div>
     </div>
@@ -24,26 +25,14 @@
     <main>
       <section id="view-database" class="block" aria-labelledby="page-title">
         <p class="tag">The users table</p>
-        <div class="scroll">
-          <table id="all-users">
-            <thead>
-              <tr>
-                <th>username</th>
-                <th>password*</th>
-                <th>email</th>
-                <th>phone</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
+        <div id="all-users"></div>
         <p class="caption"><span>One row: one user.</span><span>One column: one kind of detail.</span></p>
         <p class="footnote">* Fictional passwords. Real websites store password hashes, not passwords.</p>
       </section>
 
       <section id="view-login" class="stack" hidden>
         <div class="block">
-          <form id="login-form" autocomplete="off">
+          <form autocomplete="off">
             <div>
               <label for="username">Username</label>
               <input
@@ -72,47 +61,88 @@
           </form>
           <p class="fill">
             Fill in:
-            <button type="button" data-u="alice" data-p="secret123">correct password</button>
-            <button type="button" data-u="alice" data-p="secret321">wrong password</button>
-            <button type="button" data-u="alice' --" data-p="anything">Example 1</button>
-            <button type="button" data-u="alice" data-p="secret321' OR '1'='1">Example 2</button>
-            <button type="button" data-u="O'Brien" data-p="anything">O'Brien</button>
+            <button type="button" data-values='["alice", "secret123"]'>correct password</button>
+            <button type="button" data-values='["alice", "secret321"]'>wrong password</button>
+            <button type="button" data-values='["alice&#39; --", "anything"]'>Example 1</button>
+            <button type="button" data-values='["alice", "secret321&#39; OR &#39;1&#39;=&#39;1"]'>
+              Example 2
+            </button>
+            <button type="button" data-values='["O&#39;Brien", "anything"]'>O'Brien</button>
           </p>
         </div>
 
         <div class="block">
           <p class="tag">SQL query</p>
-          <p class="query" id="query" aria-live="polite"></p>
+          <p class="query js-query" aria-live="polite"></p>
         </div>
 
-        <div class="block" id="reads-block" hidden>
+        <div class="block js-reads-block" hidden>
           <p class="tag">The database reads it as</p>
-          <p class="query" id="reads"></p>
+          <p class="query js-reads"></p>
         </div>
 
         <div class="result">
           <div class="block">
             <p class="tag">The users table</p>
-            <div class="scroll">
-              <table id="stored">
-                <thead>
-                  <tr>
-                    <th>username</th>
-                    <th>password</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
+            <div class="js-stored"></div>
           </div>
           <div class="arrow" aria-hidden="true">&rarr;</div>
           <div class="block" aria-live="polite">
             <p class="tag">Returned to the website</p>
-            <div id="returned"></div>
+            <div class="js-returned"></div>
           </div>
         </div>
 
-        <p class="decision wait" id="decision" aria-live="polite">Starting the database&hellip;</p>
+        <p class="decision js-decision wait" aria-live="polite">Starting the database&hellip;</p>
+      </section>
+
+      <section id="view-find" class="stack" hidden>
+        <div class="block">
+          <form autocomplete="off" class="one">
+            <div>
+              <label for="user-id">User id (a number)</label>
+              <input
+                id="user-id"
+                name="id"
+                type="text"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                value="2"
+              />
+            </div>
+            <button type="submit" id="find-user">Find</button>
+          </form>
+          <p class="fill">
+            Fill in:
+            <button type="button" data-values='["2"]'>2</button>
+            <button type="button" data-values='["2 OR 1=1"]'>Example 3</button>
+          </p>
+        </div>
+
+        <div class="block">
+          <p class="tag">SQL query</p>
+          <p class="query js-query" aria-live="polite"></p>
+        </div>
+
+        <div class="block js-reads-block" hidden>
+          <p class="tag">The database reads it as</p>
+          <p class="query js-reads"></p>
+        </div>
+
+        <div class="result">
+          <div class="block">
+            <p class="tag">The users table</p>
+            <div class="js-stored"></div>
+          </div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="block" aria-live="polite">
+            <p class="tag">Returned to the website</p>
+            <div class="js-returned"></div>
+          </div>
+        </div>
+
+        <p class="decision js-decision wait" aria-live="polite">Starting the database&hellip;</p>
       </section>
     </main>
 
