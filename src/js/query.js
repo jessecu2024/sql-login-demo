@@ -18,7 +18,7 @@
   const COLUMNS = ["id", "username", "password", "email", "phone"];
   const USERS = [
     [1, "admin", "S3cure!Admin", "admin@shop.test", "0491 570 156"],
-    [2, "alice", "secret123", "alice@shop.test", "0491 570 157"],
+    [2, "alice", "happy111", "alice@shop.test", "0491 570 157"],
     [3, "bob", "hunter2", "bob@shop.test", "0491 570 158"],
   ];
 

@@ -21,4 +21,4 @@ On a phone the database part is under the website.
 - The page needs the internet once, to load. After that it runs inside the browser.
 - Each student has their own database. A reload restores it.
 - The line **The database reads it as** appears only when part of the query is ignored (two dashes).
-- The website lets the user in as the first row returned: Example 2 opens the account of admin.
+- The website lets the user in as the first row returned: Example 3 opens the account of admin.
