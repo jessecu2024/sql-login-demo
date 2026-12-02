@@ -1,0 +1,331 @@
+/* One slide-like column: a title band on top, two views (the database, the login) switched by tabs.
+   A single light look on purpose: the page is projected next to the slides and matches them. */
+:root {
+  --bg: #ffffff;
+  --band: #ebf4fb; /* title band of the slides */
+  --navy: #193c64; /* titles and labels */
+  --ink: #172f39; /* running text */
+  --tag: #536570; /* small grey labels */
+  --sql: #1565c0; /* SQL instructions */
+  --input: #c55a11; /* user input */
+  --ignored: #9299a1; /* the part the database ignores */
+  --good: #316b2b;
+  --good-fill: #e1eddd;
+  --bad: #a52424;
+  --rule: #cbd9e2;
+  --frame: #d4d4d4;
+  --box: #767676;
+  --head: #e8e8e8;
+  --button: #efefef;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+/* a hidden view stays hidden whatever its layout class says */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.band {
+  background: var(--band);
+  margin-top: 0.5rem;
+}
+
+.band-inner,
+main {
+  max-width: 62rem;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.band-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 0.8rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+nav a {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: none;
+  padding: 0.35rem 0.9rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+}
+
+nav a[aria-current="page"] {
+  background: var(--bg);
+  border-color: var(--navy);
+}
+
+nav a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--sql);
+  outline-offset: 2px;
+}
+
+main {
+  padding-block: 1.5rem 2.5rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.tag {
+  margin: 0 0 0.3rem;
+  font-size: 0.85rem;
+  color: var(--tag);
+}
+
+.block {
+  min-width: 0;
+}
+
+/* tables, as on the slides */
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  background: var(--head);
+  color: #404040;
+  font-weight: 700;
+}
+
+tr.returned td {
+  background: var(--good-fill);
+  color: #244c26;
+  font-weight: 700;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 3rem;
+  margin: 0.9rem 0 0;
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+
+.footnote {
+  margin: 2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--tag);
+}
+
+/* the login form of the slides */
+form {
+  border: 1px solid var(--frame);
+  padding: 0.7rem 1rem 0.9rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.3rem 1rem;
+  align-items: end;
+}
+
+form label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--tag);
+  margin-bottom: 0.2rem;
+}
+
+form input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 2.6rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--box);
+  border-radius: 0;
+  background: var(--bg);
+  font: 700 1.3rem var(--font);
+  color: var(--input);
+}
+
+form button {
+  height: 2.6rem;
+  padding: 0 1.4rem;
+  border: 1px solid var(--box);
+  background: var(--button);
+  font: 400 1rem var(--font);
+  color: #222222;
+  cursor: pointer;
+}
+
+form button:hover {
+  background: #e4e4e4;
+}
+
+.fill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--tag);
+}
+
+.fill button {
+  border: 0;
+  background: none;
+  padding: 0.15rem 0.3rem;
+  font: inherit;
+  color: var(--tag);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* the query */
+.query {
+  margin: 0;
+  border: 1px solid #e2e2e2;
+  padding: 0.7rem 1rem;
+  min-height: 1.6em;
+  font: 700 1.3rem/1.35 var(--font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.query .sql {
+  color: var(--sql);
+}
+
+.query .inp {
+  color: var(--input);
+}
+
+.query .ign {
+  color: var(--ignored);
+}
+
+/* what comes back */
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  align-items: start;
+}
+
+.arrow {
+  align-self: center;
+  font-size: 2.2rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.empty {
+  margin: 0;
+  border: 1px solid var(--frame);
+  padding: 1rem;
+  font-size: 1.15rem;
+}
+
+.empty.bad {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.empty small {
+  display: block;
+  margin-top: 0.3rem;
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.decision {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.decision.good {
+  color: var(--good);
+}
+
+.decision.bad {
+  color: var(--bad);
+}
+
+.decision.wait {
+  color: var(--tag);
+  font-weight: 400;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 40rem) {
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .query,
+  form input {
+    font-size: 1.05rem;
+  }
+}

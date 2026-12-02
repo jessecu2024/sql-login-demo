@@ -1,0 +1,21 @@
+{
+  "name": "sql-login-demo",
+  "version": "1.0.0",
+  "description": "A small teaching page: user input, the SQL query the website builds, and what the database returns.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1"
+  }
+}
