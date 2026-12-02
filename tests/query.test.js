@@ -10,7 +10,7 @@ const {
   USERS,
   schemaSql,
   loginParts,
-  findParts,
+  idLoginParts,
   queryText,
   commentStart,
   colour,
@@ -32,13 +32,12 @@ function usernames(parts) {
 }
 
 /** Run a query on a fresh example database; return what the website then does. */
-function website(page, parts) {
+function website(parts) {
   const database = new DatabaseSync(":memory:");
   try {
     database.exec(schemaSql());
     const rows = database.prepare(queryText(parts)).all();
     return decide(
-      page,
       rows.map((row) => Object.values(row)),
       null,
     ).text;
@@ -48,7 +47,7 @@ function website(page, parts) {
 }
 
 const logIn = (username, password) => usernames(loginParts(username, password));
-const find = (id) => usernames(findParts(id));
+const logInWithId = (id, password) => usernames(idLoginParts(id, password));
 const text = (pieces) => pieces.map((piece) => piece.text).join("");
 
 test("the login query is the SQL instructions with the user input copied in", () => {
@@ -58,8 +57,11 @@ test("the login query is the SQL instructions with the user input copied in", ()
   );
 });
 
-test("the query that finds a user has no quotes", () => {
-  assert.equal(queryText(findParts("2")), "SELECT * FROM users WHERE id = 2;");
+test("the login query with a user id has no quotes around the id", () => {
+  assert.equal(
+    queryText(idLoginParts("2", "happy111")),
+    "SELECT * FROM users WHERE id = 2 AND password = 'happy111';",
+  );
 });
 
 test("the example database holds the three users, each with a number id", () => {
@@ -93,13 +95,14 @@ test("a single quote in the input causes a database error", () => {
   assert.throws(() => logIn("O'Brien", "anything"), /syntax error/);
 });
 
-test("a number: the user with this id is returned", () => {
-  assert.deepEqual(find("2"), ["alice"]);
-  assert.deepEqual(find("9"), []);
+test("a user id with its password: the row for that user is returned", () => {
+  assert.deepEqual(logInWithId("2", "happy111"), ["alice"]);
+  assert.deepEqual(logInWithId("2", "happy222"), []);
+  assert.deepEqual(logInWithId("9", "happy111"), []);
 });
 
-test("Example 2: OR 1=1 returns every row, with no quote in the input", () => {
-  assert.deepEqual(find("2 OR 1=1"), ["admin", "alice", "bob"]);
+test("Example 2: two dashes after the user id remove the password test, with no quote in the input", () => {
+  assert.deepEqual(logInWithId("2 --", "anything"), ["alice"]);
 });
 
 test("two dashes start a comment only outside a quoted text", () => {
@@ -122,10 +125,11 @@ test("without a comment nothing is ignored", () => {
   assert.equal(text(shown.filter((piece) => piece.kind === "input")), "alicehappy222' OR '1'='1");
 });
 
-test("Example 2 on the page: the whole user input is shown as user input", () => {
-  const { shown, read } = colour(findParts("2 OR 1=1"));
-  assert.equal(read, null);
-  assert.equal(text(shown.filter((piece) => piece.kind === "input")), "2 OR 1=1");
+test("Example 2 on the page: the ignored part is marked and left out of what the database reads", () => {
+  const { shown, read } = colour(idLoginParts("2 --", "anything"));
+  assert.equal(text(shown), "SELECT * FROM users WHERE id = 2 -- AND password = 'anything';");
+  assert.equal(text(shown.filter((piece) => piece.kind === "ignored")), "-- AND password = 'anything';");
+  assert.equal(text(read), "SELECT * FROM users WHERE id = 2");
 });
 
 test("the page loads its own style and scripts with the version of this release", () => {
@@ -138,20 +142,20 @@ test("the page loads its own style and scripts with the version of this release"
 });
 
 test("the website lets the user in as the first row returned", () => {
-  assert.equal(website("login", loginParts("alice", "happy111")), "Login allowed, as alice");
-  assert.equal(website("login", loginParts("alice", "happy222")), "Login denied");
-  assert.equal(website("login", loginParts("alice' --", "anything")), "Login allowed, as alice");
-  assert.equal(website("login", loginParts("alice", "happy222' OR '1'='1")), "Login allowed, as admin");
+  assert.equal(website(loginParts("alice", "happy111")), "Login allowed, as alice");
+  assert.equal(website(loginParts("alice", "happy222")), "Login denied");
+  assert.equal(website(loginParts("alice' --", "anything")), "Login allowed, as alice");
+  assert.equal(website(loginParts("alice", "happy222' OR '1'='1")), "Login allowed, as admin");
 });
 
-test("the page that finds a user shows the users returned", () => {
-  assert.equal(website("find", findParts("2")), "Shows 1 user");
-  assert.equal(website("find", findParts("9")), "No user found");
-  assert.equal(website("find", findParts("2 OR 1=1")), "Shows 3 users");
+test("the login page with a user id lets the user in as the row returned", () => {
+  assert.equal(website(idLoginParts("2", "happy111")), "Login allowed, as alice");
+  assert.equal(website(idLoginParts("2", "happy222")), "Login denied");
+  assert.equal(website(idLoginParts("2 --", "anything")), "Login allowed, as alice");
 });
 
 test("a database error is shown by the website", () => {
-  assert.deepEqual(decide("login", [], 'near "Brien": syntax error'), {
+  assert.deepEqual(decide([], 'near "Brien": syntax error'), {
     outcome: "error",
     text: "Shows the database error",
     username: null,

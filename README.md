@@ -8,7 +8,7 @@ The page has two parts, side by side.
 
 | Part         | What it shows                                                                                   |
 | ------------ | ----------------------------------------------------------------------------------------------- |
-| **Website**  | What the user sees: log in, or find a user. No SQL and no table of the database.                |
+| **Website**  | What the user sees: two login pages. No SQL and no table of the database.                       |
 | **Database** | The SQL query the website sends, the rows the database returns, and what the website then does. |
 
 Use the website on the left, then read the database part on the right.
@@ -21,15 +21,15 @@ ignores is grey.
 
 ## Inputs to try
 
-| Website page | Input                           | The website    | Returned by the database        |
-| ------------ | ------------------------------- | -------------- | ------------------------------- |
-| Log in       | `alice` / `happy111`            | Welcome, alice | the row for alice               |
-| Log in       | `alice` / `happy222`            | Login denied   | no matching row                 |
-| Log in       | `alice' --` / `anything`        | Welcome, alice | the row for alice               |
-| Find a user  | `2`                             | 1 user found   | the row for alice               |
-| Find a user  | `2 OR 1=1`                      | 3 users found  | every row, with no quote at all |
-| Log in       | `alice` / `happy222' OR '1'='1` | Welcome, admin | every row                       |
-| Log in       | `O'Brien` / `anything`          | Database error | database error                  |
+| Website page        | Input                           | The website    | Returned by the database                        |
+| ------------------- | ------------------------------- | -------------- | ----------------------------------------------- |
+| Log in              | `alice` / `happy111`            | Welcome, alice | the row for alice                               |
+| Log in              | `alice` / `happy222`            | Login denied   | no matching row                                 |
+| Log in              | `alice' --` / `anything`        | Welcome, alice | the row for alice                               |
+| Log in with user id | `2` / `happy111`                | Welcome, alice | the row for alice                               |
+| Log in with user id | `2 --` / `anything`             | Welcome, alice | the row for alice, with no quote in the user id |
+| Log in              | `alice` / `happy222' OR '1'='1` | Welcome, admin | every row                                       |
+| Log in              | `O'Brien` / `anything`          | Database error | database error                                  |
 
 The website lets the user in as the first row returned, so Example 3 opens the account of admin.
 
