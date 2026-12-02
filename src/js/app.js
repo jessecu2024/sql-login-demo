@@ -1,13 +1,33 @@
 /**
- * The page: two views (the database, the login). Each click on "Log in" builds the query,
- * runs it on a fresh copy of the example database in the browser, and shows what comes back.
+ * The page: three views (the database, the login, find a user). In the two views with a form, each click
+ * on the button builds the query, runs it on a fresh copy of the example database in the browser, and
+ * shows what comes back.
  */
 (function () {
   "use strict";
 
-  const { USERS, schemaSql, buildParts, queryText, colour } = window.LoginQuery;
-  const TITLES = { database: "The database", login: "Log in: what does the database return?" };
+  const { USERS, COLUMNS, schemaSql, loginParts, findParts, queryText, colour } = window.LoginQuery;
   const SPAN_CLASS = { sql: "sql", input: "inp", ignored: "ign" };
+
+  // For each view with a form: its title, the query it builds, the columns it shows, and its two decisions.
+  const PANELS = {
+    login: {
+      title: "Log in: what does the database return?",
+      parts: loginParts,
+      columns: ["username", "password"],
+      found: "Login allowed",
+      none: "Login denied",
+    },
+    find: {
+      title: "Find a user: what does the database return?",
+      parts: findParts,
+      columns: ["id", "username"],
+      found: "User found",
+      none: "No user found",
+    },
+  };
+  const TITLES = { database: "The database", login: PANELS.login.title, find: PANELS.find.title };
+
   const byId = (id) => document.getElementById(id);
   let engine = null; // SQLite, once it has started
 
@@ -18,17 +38,39 @@
     return node;
   }
 
-  /** Fill a table body; rows whose username is in returnedNames are marked. */
-  function fillRows(tbody, rows, returnedNames) {
+  /** Only the named columns of each row. */
+  function pick(rows, columns) {
+    const places = columns.map((name) => COLUMNS.indexOf(name));
+    return rows.map((row) => places.map((place) => row[place]));
+  }
+
+  const sameRow = (a, b) => a.length === b.length && a.every((cell, i) => String(cell) === String(b[i]));
+
+  /** Fill a table body; the rows that are also in `returned` are marked. */
+  function fillRows(tbody, rows, returned) {
     tbody.textContent = "";
     for (const row of rows) {
-      const isReturned = returnedNames.includes(row[0]);
+      const isReturned = returned.some((other) => sameRow(row, other));
       const tr = element("tr", isReturned ? "returned" : "");
       for (const cell of row) {
         tr.appendChild(element("td", "", cell === null ? "" : String(cell)));
       }
       tbody.appendChild(tr);
     }
+  }
+
+  function table(columns, rows, returned) {
+    const wrap = element("div", "scroll");
+    const tableNode = element("table");
+    const head = element("thead");
+    const headRow = element("tr");
+    const body = element("tbody");
+    for (const name of columns) headRow.appendChild(element("th", "", name));
+    head.appendChild(headRow);
+    tableNode.append(head, body);
+    fillRows(body, rows, returned);
+    wrap.appendChild(tableNode);
+    return wrap;
   }
 
   function fillQuery(box, pieces) {
@@ -38,42 +80,13 @@
     }
   }
 
-  /** Show the query for what is in the two boxes. Returns its text. */
-  function showQuery() {
-    const parts = buildParts(byId("username").value, byId("password").value);
-    const { shown, read } = colour(parts);
-    fillQuery(byId("query"), shown);
-    byId("reads-block").hidden = read === null;
-    fillQuery(byId("reads"), read || []);
-    return queryText(parts);
-  }
-
-  const loginColumns = (rows) => rows.map((row) => row.slice(0, 2));
-
-  function showStored(returnedNames) {
-    fillRows(byId("stored").tBodies[0], loginColumns(USERS), returnedNames);
-  }
-
-  function showDecision(kind, text) {
-    const decision = byId("decision");
-    decision.className = "decision " + kind;
-    decision.textContent = text;
-  }
-
-  /** Before the query is sent: no rows marked, no result. */
-  function showWaiting(message) {
-    showStored([]);
-    byId("returned").replaceChildren(element("p", "empty", "Click Log in to send the query."));
-    showDecision("wait", message);
-  }
-
   /** Run the query on a fresh database. Returns {rows} or {error}. */
   function runOnDatabase(sql) {
     const database = new engine.Database();
     try {
       database.run(schemaSql());
       const result = database.exec(sql);
-      return { rows: result.length ? loginColumns(result[0].values) : [] };
+      return { rows: result.length ? result[0].values : [] };
     } catch (error) {
       return { error: error && error.message ? error.message : String(error) };
     } finally {
@@ -81,90 +94,107 @@
     }
   }
 
-  function returnedTable(rows) {
-    const wrap = element("div", "scroll");
-    const table = element("table");
-    const head = element("thead");
-    const headRow = element("tr");
-    const body = element("tbody");
-    headRow.append(element("th", "", "username"), element("th", "", "password"));
-    head.appendChild(headRow);
-    table.append(head, body);
-    fillRows(
-      body,
-      rows,
-      rows.map((row) => String(row[0])),
-    );
-    wrap.appendChild(table);
-    return wrap;
-  }
+  /** Wire one view with a form. Returns the function that sends its query. */
+  function setUpPanel(name) {
+    const panel = PANELS[name];
+    const view = byId("view-" + name);
+    const find = (selector) => view.querySelector(selector);
+    const inputs = [...view.querySelectorAll("form input")];
+    const stored = pick(USERS, panel.columns);
 
-  function logIn() {
-    const sql = showQuery();
-    if (!engine) {
-      showWaiting("The database could not be started on this page, so no result is shown.");
-      return;
+    function showQuery() {
+      const parts = panel.parts(...inputs.map((input) => input.value));
+      const { shown, read } = colour(parts);
+      fillQuery(find(".js-query"), shown);
+      find(".js-reads-block").hidden = read === null;
+      fillQuery(find(".js-reads"), read || []);
+      return queryText(parts);
     }
-    const { rows, error } = runOnDatabase(sql);
-    if (error) {
-      const box = element("p", "empty bad", "Database error");
-      box.appendChild(element("small", "", error));
-      showStored([]);
-      byId("returned").replaceChildren(box);
-      showDecision("bad", "Login denied");
-    } else if (rows.length === 0) {
-      showStored([]);
-      byId("returned").replaceChildren(element("p", "empty bad", "No matching row"));
-      showDecision("bad", "Login denied");
-    } else {
-      showStored(rows.map((row) => String(row[0])));
-      byId("returned").replaceChildren(returnedTable(rows));
-      showDecision("good", "Login allowed");
-    }
-  }
 
-  function showView() {
-    const name = location.hash === "#login" ? "login" : "database";
-    byId("view-database").hidden = name !== "database";
-    byId("view-login").hidden = name !== "login";
-    byId("page-title").textContent = TITLES[name];
-    for (const view of Object.keys(TITLES)) {
-      if (view === name) byId("tab-" + view).setAttribute("aria-current", "page");
-      else byId("tab-" + view).removeAttribute("aria-current");
+    function show(returned, answer, kind, decision) {
+      find(".js-stored").replaceChildren(table(panel.columns, stored, returned));
+      find(".js-returned").replaceChildren(answer);
+      const line = find(".js-decision");
+      line.className = "decision js-decision " + kind;
+      line.textContent = decision;
     }
-  }
 
-  function start() {
-    fillRows(byId("all-users").tBodies[0], USERS, []);
-    showQuery();
-    showWaiting("Starting the database…");
-    showView();
-    window.addEventListener("hashchange", showView);
-    byId("login-form").addEventListener("submit", (event) => {
+    function showWaiting(message) {
+      show([], element("p", "empty", "Click the button to send the query."), "wait", message);
+    }
+
+    function send() {
+      const sql = showQuery();
+      if (!engine) {
+        showWaiting("The database could not be started on this page, so no result is shown.");
+        return;
+      }
+      const { rows, error } = runOnDatabase(sql);
+      if (error) {
+        const box = element("p", "empty bad", "Database error");
+        box.appendChild(element("small", "", error));
+        show([], box, "bad", panel.none);
+      } else if (rows.length === 0) {
+        show([], element("p", "empty bad", "No matching row"), "bad", panel.none);
+      } else {
+        const returned = pick(rows, panel.columns);
+        show(returned, table(panel.columns, returned, returned), "good", panel.found);
+      }
+    }
+
+    find("form").addEventListener("submit", (event) => {
       event.preventDefault();
-      logIn();
+      send();
     });
-    for (const id of ["username", "password"]) {
-      byId(id).addEventListener("input", () => {
+    for (const input of inputs) {
+      input.addEventListener("input", () => {
         showQuery();
         showWaiting("");
       });
     }
-    for (const button of document.querySelectorAll(".fill button")) {
+    for (const button of view.querySelectorAll(".fill button")) {
       button.addEventListener("click", () => {
-        byId("username").value = button.dataset.u;
-        byId("password").value = button.dataset.p;
-        logIn();
+        const values = JSON.parse(button.dataset.values);
+        inputs.forEach((input, i) => (input.value = values[i]));
+        send();
       });
     }
+    showQuery();
+    showWaiting("Starting the database…");
+    return send;
+  }
+
+  function showView() {
+    const wanted = location.hash.slice(1);
+    const name = wanted in TITLES ? wanted : "database";
+    for (const view of Object.keys(TITLES)) {
+      byId("view-" + view).hidden = view !== name;
+      if (view === name) byId("tab-" + view).setAttribute("aria-current", "page");
+      else byId("tab-" + view).removeAttribute("aria-current");
+    }
+    byId("page-title").textContent = TITLES[name];
+  }
+
+  function start() {
+    byId("all-users").replaceChildren(
+      table(
+        COLUMNS.map((name) => (name === "password" ? "password*" : name)),
+        USERS,
+        [],
+      ),
+    );
+    const senders = Object.keys(PANELS).map(setUpPanel);
+    const sendAll = () => senders.forEach((send) => send());
+    showView();
+    window.addEventListener("hashchange", showView);
     if (typeof window.initSqlJs !== "function") {
-      logIn();
+      sendAll();
       return;
     }
     window.initSqlJs().then((sqlite) => {
       engine = sqlite;
-      logIn();
-    }, logIn);
+      sendAll();
+    }, sendAll);
   }
 
   start();
