@@ -53,8 +53,8 @@ const text = (pieces) => pieces.map((piece) => piece.text).join("");
 
 test("the login query is the SQL instructions with the user input copied in", () => {
   assert.equal(
-    queryText(loginParts("alice", "secret123")),
-    "SELECT * FROM users WHERE username = 'alice' AND password = 'secret123';",
+    queryText(loginParts("alice", "happy111")),
+    "SELECT * FROM users WHERE username = 'alice' AND password = 'happy111';",
   );
 });
 
@@ -74,19 +74,19 @@ test("the example database holds the three users, each with a number id", () => 
 });
 
 test("correct password: the row for alice is returned", () => {
-  assert.deepEqual(logIn("alice", "secret123"), ["alice"]);
+  assert.deepEqual(logIn("alice", "happy111"), ["alice"]);
 });
 
 test("wrong password: no row is returned", () => {
-  assert.deepEqual(logIn("alice", "secret321"), []);
+  assert.deepEqual(logIn("alice", "happy222"), []);
 });
 
 test("Example 1: the comment removes the password test", () => {
   assert.deepEqual(logIn("alice' --", "anything"), ["alice"]);
 });
 
-test("Example 2: OR '1'='1' returns every row", () => {
-  assert.deepEqual(logIn("alice", "secret321' OR '1'='1"), ["admin", "alice", "bob"]);
+test("Example 3: OR '1'='1' returns every row", () => {
+  assert.deepEqual(logIn("alice", "happy222' OR '1'='1"), ["admin", "alice", "bob"]);
 });
 
 test("a single quote in the input causes a database error", () => {
@@ -98,7 +98,7 @@ test("a number: the user with this id is returned", () => {
   assert.deepEqual(find("9"), []);
 });
 
-test("Example 3: OR 1=1 returns every row, with no quote in the input", () => {
+test("Example 2: OR 1=1 returns every row, with no quote in the input", () => {
   assert.deepEqual(find("2 OR 1=1"), ["admin", "alice", "bob"]);
 });
 
@@ -117,12 +117,12 @@ test("Example 1 on the page: the ignored part is marked and left out of what the
 });
 
 test("without a comment nothing is ignored", () => {
-  const { shown, read } = colour(loginParts("alice", "secret321' OR '1'='1"));
+  const { shown, read } = colour(loginParts("alice", "happy222' OR '1'='1"));
   assert.equal(read, null);
-  assert.equal(text(shown.filter((piece) => piece.kind === "input")), "alicesecret321' OR '1'='1");
+  assert.equal(text(shown.filter((piece) => piece.kind === "input")), "alicehappy222' OR '1'='1");
 });
 
-test("Example 3 on the page: the whole user input is shown as user input", () => {
+test("Example 2 on the page: the whole user input is shown as user input", () => {
   const { shown, read } = colour(findParts("2 OR 1=1"));
   assert.equal(read, null);
   assert.equal(text(shown.filter((piece) => piece.kind === "input")), "2 OR 1=1");
@@ -138,10 +138,10 @@ test("the page loads its own style and scripts with the version of this release"
 });
 
 test("the website lets the user in as the first row returned", () => {
-  assert.equal(website("login", loginParts("alice", "secret123")), "Login allowed, as alice");
-  assert.equal(website("login", loginParts("alice", "secret321")), "Login denied");
+  assert.equal(website("login", loginParts("alice", "happy111")), "Login allowed, as alice");
+  assert.equal(website("login", loginParts("alice", "happy222")), "Login denied");
   assert.equal(website("login", loginParts("alice' --", "anything")), "Login allowed, as alice");
-  assert.equal(website("login", loginParts("alice", "secret321' OR '1'='1")), "Login allowed, as admin");
+  assert.equal(website("login", loginParts("alice", "happy222' OR '1'='1")), "Login allowed, as admin");
 });
 
 test("the page that finds a user shows the users returned", () => {

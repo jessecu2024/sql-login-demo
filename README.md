@@ -21,17 +21,17 @@ ignores is grey.
 
 ## Inputs to try
 
-| Website page | Input                            | The website    | Returned by the database        |
-| ------------ | -------------------------------- | -------------- | ------------------------------- |
-| Log in       | `alice` / `secret123`            | Welcome, alice | the row for alice               |
-| Log in       | `alice` / `secret321`            | Login denied   | no matching row                 |
-| Log in       | `alice' --` / `anything`         | Welcome, alice | the row for alice               |
-| Log in       | `alice` / `secret321' OR '1'='1` | Welcome, admin | every row                       |
-| Log in       | `O'Brien` / `anything`           | Database error | database error                  |
-| Find a user  | `2`                              | 1 user found   | the row for alice               |
-| Find a user  | `2 OR 1=1`                       | 3 users found  | every row, with no quote at all |
+| Website page | Input                           | The website    | Returned by the database        |
+| ------------ | ------------------------------- | -------------- | ------------------------------- |
+| Log in       | `alice` / `happy111`            | Welcome, alice | the row for alice               |
+| Log in       | `alice` / `happy222`            | Login denied   | no matching row                 |
+| Log in       | `alice' --` / `anything`        | Welcome, alice | the row for alice               |
+| Find a user  | `2`                             | 1 user found   | the row for alice               |
+| Find a user  | `2 OR 1=1`                      | 3 users found  | every row, with no quote at all |
+| Log in       | `alice` / `happy222' OR '1'='1` | Welcome, admin | every row                       |
+| Log in       | `O'Brien` / `anything`          | Database error | database error                  |
 
-The website lets the user in as the first row returned, so Example 2 opens the account of admin.
+The website lets the user in as the first row returned, so Example 3 opens the account of admin.
 
 Only on this example website. Being able to do it does not mean we are allowed to.
 
